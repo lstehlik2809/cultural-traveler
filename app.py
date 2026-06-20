@@ -392,7 +392,7 @@ with st.sidebar:
     cost_label = st.selectbox(
         "How much should local prices matter?",
         list(COST_LABELS),
-        index=1 if home_has_price else 0,
+        index=0,
         disabled=not home_has_price,
         help="The comparison covers broad household prices, not airfare or a trip quote.",
     )

@@ -36,7 +36,7 @@ class RecommendationRequest:
     home_iso3: str
     radius_km: float = 2_000
     target_iso3: str | None = None
-    cost_preference: CostPreference = CostPreference.PREFER_CHEAPER
+    cost_preference: CostPreference = CostPreference.IGNORE
     dimension_weights: Mapping[str, float] = field(
         default_factory=lambda: {dimension: 1.0 for dimension in DIMENSIONS}
     )

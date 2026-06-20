@@ -39,7 +39,8 @@ explicit ISO-3 mappings, validates the result, and writes:
 - Similarity is `100 - difference`; maximum-otherness uses the difference itself.
 - Capital distance uses the haversine formula.
 - Price preference blends affordability with the cultural objective at 20% or
-  40%. Missing price data leaves the destination culture-only.
+  40%. It is ignored by default, and missing price data leaves the destination
+  culture-only.
 - Results are national-level analytical clues, not predictions about individuals
   or complete trip-cost estimates.
 

@@ -8,6 +8,7 @@ def test_app_smoke():
     assert not app.exception
     assert app.title or app.markdown
     assert len(app.selectbox) >= 2
+    assert app.selectbox[-1].value == "Ignore prices"
     assert len(app.get("plotly_chart")) >= 2
 
 
