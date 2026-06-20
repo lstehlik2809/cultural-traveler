@@ -1,0 +1,25 @@
+{
+  "prepared_on": "2026-06-20",
+  "hofstede": {
+    "title": "Hofstede six cultural dimensions, adjusted 0-100",
+    "version": "2015-12-08",
+    "url": "https://geerthofstede.com/wp-content/uploads/2016/08/6-dimensions-for-website-2015-12-08-0-100.csv"
+  },
+  "price_primary": {
+    "indicator": "PA.NUS.PRVT.PLI",
+    "title": "Price level index (Households and NPISHs Final consumption expenditure)",
+    "latest_year_in_bundle": 2024,
+    "url": "https://data.worldbank.org/indicator/PA.NUS.PRVT.PLI"
+  },
+  "price_fallback": {
+    "indicator": "PA.NUS.GDP.PLI",
+    "title": "Price level index (GDP)",
+    "url": "https://data.worldbank.org/indicator/PA.NUS.GDP.PLI"
+  },
+  "geography": {
+    "title": "Natural Earth 1:110m populated places and admin-0 countries",
+    "version": "5.1.2",
+    "url": "https://www.naturalearthdata.com/"
+  },
+  "country_count": 69
+}
