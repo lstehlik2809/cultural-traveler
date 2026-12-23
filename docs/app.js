@@ -148,12 +148,24 @@ function draw(){
   setupLayer($("reach").firstElementChild,"radius");
   $("scale").innerHTML=key;
 }
-function zoom(f){
-  const [x,y]=projection.translate(),w=map.clientWidth/2,h=map.clientHeight/2;
-  if(projection.scale()*f>50000||projection.scale()*f<25)return;
-  projection.scale(projection.scale()*f).translate([w+(x-w)*f,h+(y-h)*f]);
-  draw();
+let zoomFrame;
+function zoom(f,cx=map.clientWidth/2,cy=map.clientHeight/2){
+  const [x,y]=projection.translate(),scale=projection.scale();
+  const next=Math.max(25,Math.min(50000,scale*f));
+  if(next===scale)return;
+  const ratio=next/scale;
+  projection.scale(next).translate([cx+(x-cx)*ratio,cy+(y-cy)*ratio]);
+  if(!zoomFrame)zoomFrame=requestAnimationFrame(()=>{zoomFrame=null;draw()});
 }
+map.addEventListener("wheel",e=>{
+  if(e.ctrlKey||e.metaKey||!e.deltaY||!projection)return;
+  e.preventDefault();
+  const bounds=map.getBoundingClientRect();
+  const unit=e.deltaMode===1?32:e.deltaMode===2?bounds.height:1;
+  const pixels=Math.max(-300,Math.min(300,e.deltaY*unit));
+  tip.hidden=true;
+  zoom(2**(-pixels/400),e.clientX-bounds.left,e.clientY-bounds.top);
+},{passive:false});
 $("plus").onclick=()=>zoom(1.5);
 $("minus").onclick=()=>zoom(1/1.5);
 $("fit").onclick=()=>fit();
