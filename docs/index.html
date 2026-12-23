@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cultural Traveler · Luděk Stehlík</title>
+  <meta name="description" content="Explore 69 countries by cultural similarity, distance and local prices.">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="geo.js"></script><script defer src="data.js"></script><script defer src="model.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true" fill="#08786c">
+      <circle cx="4" cy="21" r="3"/><circle cx="12" cy="12" r="4"/><circle cx="11" cy="27" r="2"/><circle cx="20" cy="21" r="5"/><circle cx="23" cy="5" r="3"/><circle cx="31" cy="14" r="3" fill="#c65327"/>
+    </svg>
+    <span>People Analytics</span><span class="by">Luděk Stehlík</span>
+  </div>
+  <nav><button id="help">How it works</button><a href="https://blog-about-people-analytics.netlify.app/posts/2026-06-21-cultural-traveler/" target="_blank" rel="noopener">Read the post ↗</a></nav>
+</header>
+<main>
+<h1>Cultural Traveler</h1>
+<p class="lead">Find a closer cultural twin for a dream destination, try something different or feel at home abroad.</p>
+<div class="layout">
+<section id="controls">
+  <div class="row"><h2>Shape your trip</h2><button id="reset">Reset</button></div>
+  <fieldset>
+    <legend>What are you looking for?</legend>
+    <label><input type="radio" name="mode" value="twin" checked> Find a closer cultural twin</label>
+    <label><input type="radio" name="mode" value="contrast"> Experience maximum otherness</label>
+    <label><input type="radio" name="mode" value="home"> Feel at home abroad</label>
+  </fieldset>
+  <label>Home country<select id="home"></select></label>
+  <label id="targetBox">Culture you want to experience<select id="target"></select></label>
+  <label>Search radius <output for="radius" id="r"></output>
+    <input id="radius" type="range" min="250" max="10000" step="250" value="2000">
+  </label>
+  <label>Local price preference<select id="cost">
+    <option value="1">Ignore prices</option><option value="0.8">Prefer cheaper</option><option value="0.6">Strongly prefer cheaper</option>
+  </select></label>
+  <p id="costHelp"></p>
+  <details id="weights"><summary>What matters culturally?</summary>
+  <p>All six dimensions count equally by default. Choose less (½×) or more (2×) to change their influence.</p></details>
+</section>
+<section id="area">
+  <div class="row"><h2>Your search area</h2><button id="fit">Fit radius</button><button id="world">World</button></div>
+  <div id="map"><svg aria-label="Map of eligible destinations and capitals"></svg><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div></div>
+  <div class="legend" id="key"></div><div class="legend" id="scale"></div>
+  <p id="reach"></p>
+</section>
+<section id="best"><div class="row"><h2>Best matches</h2><span id="count" role="status"></span></div>
+<p id="summary"></p><div id="top"></div><p id="notice"></p>
+</section>
+</div>
+<div id="results">
+<section id="ranking">
+<div class="row"><h2 id="rankTitle"></h2><input id="search" type="search" placeholder="Find a country" aria-label="Filter ranked countries"><button id="csv">Download CSV ↓</button></div>
+<div class="scroll" tabindex="0"><table><thead></thead><tbody></tbody></table></div>
+<p id="basis"></p>
+</section>
+<div class="charts">
+<section><h2>Cultural profiles</h2><p>The three highest-ranked destinations and their comparison country. Select a name to hide or show its profile.</p>
+<div id="series" class="legend"></div><div id="profile"></div><details><summary>View scores by dimension</summary><div id="scores" class="scroll"></div></details></section>
+<section><h2>Culture and price trade-off</h2><p id="tradeNote"></p><div id="bubbles"></div><div class="legend" id="bubbleScale"></div></section>
+</div>
+</div>
+</main>
+<footer><span>69 countries · Prepared 20 June 2026 · Non-commercial educational use</span><button id="sources">Data sources &amp; method ↗</button></footer>
+<dialog aria-labelledby="how">
+<div class="row"><h2 id="how">How recommendations work</h2><button id="close">Close ×</button></div>
+<h3>Distance from home</h3>
+<p>We measure the great-circle distance between capitals with the haversine formula. The dotted line marks your search radius. A cultural twin must also be strictly closer than the target capital. This is a rough proxy for travel distance and environmental impact. It cannot tell you the route or emissions.</p>
+<h3>Culture</h3>
+<p>We compare six <a href="https://geerthofstede.com/wp-content/uploads/2016/08/6-dimensions-for-website-2015-12-08-0-100.csv">Hofstede dimensions</a> (2015-12-08, scaled to 0–100). At least four must be available in both countries. We omit missing values and divide the sum of weighted squared differences by the sum of the remaining weights. The square root gives cultural contrast. Similarity equals 100 minus contrast.</p>
+<p>For a twin, we compare each destination with your target. For otherness or familiarity, we compare it with home. Higher scores indicate a better fit for your goal. Ties go to the closer capital, then to the first country alphabetically.</p>
+<h3>Local prices</h3>
+<p>The World Bank’s <a href="https://data.worldbank.org/indicator/PA.NUS.PRVT.PLI">household consumption price index</a> (through 2024) uses the <a href="https://data.worldbank.org/indicator/PA.NUS.GDP.PLI">GDP index</a> as a fallback. Prices are relative to home at 100%. Equal prices earn 50 affordability points. We add 50 times the home minus destination price divided by the higher of the two prices.</p>
+<p>By default only culture counts. “Prefer cheaper” gives affordability 20% of the score and “Strongly prefer cheaper” gives it 40%. Missing prices leave the cultural score unchanged.</p>
+<p>National averages offer clues. They cannot predict individual behavior, neighborhoods, safety, transport or the cost of your holiday.</p>
+<p>Capitals and borders from <a href="https://www.naturalearthdata.com/">Natural Earth 5.1.2</a>. Small destinations may appear only as dots. <a href="https://github.com/lstehlik2809/cultural-traveler">Source code and data</a>.</p>
+</dialog>
+<div id="tip" hidden></div>
+</body></html>

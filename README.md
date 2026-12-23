@@ -5,7 +5,21 @@ nearby cultural twins, maximum cultural contrast, or reassuringly familiar
 destinations. It combines Hofstede national culture profiles, capital-to-capital
 great-circle distance, and optional World Bank price-level comparisons.
 
-## Run locally
+## Browser version
+
+[Open Cultural Traveler](https://lstehlik2809.github.io/cultural-traveler/) or open
+`docs/index.html` directly from a local checkout. The browser version includes
+the 69 country profiles, capital coordinates, prices and country polygons.
+Calculations and chart rendering work offline. Select **World** to see a
+distant target, or **Fit radius** to return to the search area. The table
+shows up to ten matches and exports the visible ranking to CSV.
+
+GitHub Pages serves `main/docs`. The data in `docs/data.js` are a snapshot
+of the original CSV and GeoJSON, with Natural Earth 1:110m national borders
+as a background. Refresh this snapshot separately if the source files change.
+The map uses a local D3 Geo bundle (see `docs/LICENSES.txt`).
+
+## Run Streamlit locally
 
 ```powershell
 python -m pip install -r requirements.txt
