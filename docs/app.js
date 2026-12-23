@@ -51,12 +51,12 @@ function update(){
   $("top").innerHTML=rows.slice(0,3).map((d,i)=>`<article><b><em>${i+1}</em>${d.country}</b>
     <p class="overall" title="Overall score ${d.score.toFixed(2)}"><strong>${fmt(d.score)}</strong> / 100 overall · ${metric} ${fmt(d.culture)}</p>
     <p>${fmt(d.distance)} km · ${d.coverage}/6 dimensions<br>${pricePhrase(d)}</p></article>`).join("");
-  $("reach").textContent=`The dotted line marks ${fmt(limit)} km from ${home.capital}. `+(target?`Each capital must be closer than ${target.capital} (${fmt(km(home,target))} km). `:"")+"Distances are straight-line estimates between capitals.";
+  $("reach").innerHTML=`The <span>dotted line</span> marks ${fmt(limit)} km from ${home.capital}. `+(target?`Each capital must be closer than ${target.capital} (${fmt(km(home,target))} km). `:"")+"Distances are straight-line estimates between capitals.";
   $("notice").textContent=rows.length===0?(target?"No comparable destination is both in range and closer than your target. Try a more distant target or widen the radius if it is shorter than the target distance.":"No comparable country in range. Increase the radius or change your home country."):rows.length<5?"Increase the radius to see more options.":"";
   $("results").hidden=!rows.length;
   $("search").value="";
   sortBy=0;direction=1;
-  hiddenProfiles.clear();
+  hiddenProfiles.clear();layers.clear();
   fit();
   if(!rows.length)return;
   $("rankTitle").textContent=rows.length>10?"Top 10 destinations":"Destination ranking";
@@ -102,6 +102,16 @@ const tipAttr=(str,focus=true)=>`data-tip="${str}" ${focus?'tabindex="0" role="i
 const info=d=>`${d.country} · ${d.capital}\n${fmt(d.distance)} km from home\nOverall score ${d.score.toFixed(2)}\n${metric} ${d.culture.toFixed(2)} · ${d.coverage}/6 dimensions\n${pricePhrase(d)}`;
 const map=$("map").querySelector("svg");
 let projection,circle,world=false;
+const layers=new Set();
+function setupLayer(el,id){
+  el.tabIndex=0;
+  el.setAttribute("role","button");
+  el.title="Show or hide "+id;
+  el.setAttribute("aria-pressed",!layers.has(id));
+  el.onclick=()=>{if(layers.has(id))layers.delete(id);else layers.add(id);draw();document.querySelector('[data-layer="'+id+'"]').focus({preventScroll:true})};
+  el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el.click()}};
+  el.dataset.layer=id;
+}
 function fit(global=false){
   world=global;
   circle=geo.geoCircle().center(coords(home)).radius(limit/earth*180/Math.PI).precision(3)();
@@ -115,11 +125,13 @@ function draw(){
   const path=geo.geoPath(projection.clipExtent([[0,0],[map.clientWidth,map.clientHeight]]));
   const {shade,key}=ramp(rows);
   const marker=(d,i)=>{
+    if(layers.has("capitals"))return "";
     const [x,y]=projection(coords(d)),rank=i<3;
     if(x<0||x>map.clientWidth||y<0||y>map.clientHeight)return "";
     return `<g transform="translate(${x},${y})"><circle r="${rank?10:4.5}" fill="${rank?"#9f4020":"#602c1c"}" stroke="white" stroke-width="1.3" ${tipAttr(info(d))}/>${rank?`<text text-anchor="middle" y="4" style="fill:white;font-weight:700">${i+1}</text>`:""}</g>`;
   };
   const pin=(d,t)=>{
+    if(layers.has(t?"target":"home"))return "";
     const [x,y]=projection(coords(d));
     if(x<0||x>map.clientWidth||y<0||y>map.clientHeight)return "";
     return `<path transform="translate(${x},${y})" d="${t?"M0 -9L8 0L0 9L-8 0Z":"M0 -12L3 -4L12 -4L5 2L7 11L0 6L-7 11L-5 2L-12 -4L-3 -4Z"}" fill="${t?"#494ea0":"#004e46"}" stroke="white" stroke-width="1.6" ${tipAttr((t?"Target":"Home")+" · "+d.country+" · "+d.capital)}/>`;
@@ -128,9 +140,12 @@ function draw(){
     shapes.map(f=>{
       const d=rows.find(v=>v.iso3===f.id),p=d&&path(f);
       return p?`<path d="${p}" fill="${shade(d)}" stroke="white" stroke-width=".9" ${tipAttr(info(d),false)}/>`:"";
-    }).join("")+`<path d="${path({type:"LineString",coordinates:circle.coordinates[0]})||""}" stroke="#08645d" stroke-width="2" stroke-dasharray="3 4" fill="none" pointer-events="none"/>`+
+    }).join("")+`<path d="${path({type:"LineString",coordinates:circle.coordinates[0]})||""}" stroke="#08645d" stroke-width="2" visibility="${layers.has("radius")?"hidden":"visible"}" stroke-dasharray="3 4" fill="none" pointer-events="none"/>`+
     rows.map(marker).reverse().join("")+pin(home,false)+(target?pin(target,true):"");
   $("key").innerHTML=`<span><i>★</i> Home · ${home.country}</span>${target?'<span><i style="color:#494ea0">◆</i> Target · '+target.country+'</span>':""}<span><i style="color:#602c1c">•</i> Capitals</span>`;
+  const keys=target?["home","target","capitals"]:["home","capitals"];
+  [...$("key").children].forEach((el,i)=>setupLayer(el,keys[i]));
+  setupLayer($("reach").firstElementChild,"radius");
   $("scale").innerHTML=key;
 }
 function zoom(f){
@@ -214,6 +229,54 @@ function trade(){
   $("bubbles").innerHTML='<svg height="400">'+svg+points.map(({d,u,v,size})=>`<circle cx="${u}" cy="${v}" r="${size}" stroke="white" stroke-width="1.5" fill="${shade(d)}" ${tipAttr(info(d)+"\nPrice vs home "+fmt(d.price)+"%")}/>`).join("")+"</svg>";
 }
 function charts(){profiles();trade()}
+map.ondblclick=()=>fit(world);
+// Zoom a chart by selecting a rectangle. Keep the SVG and its hover targets together.
+for(const id of ["profile","bubbles"]){
+  const host=$(id);
+  host.title="Drag to zoom. Double-click or press Escape to reset.";
+  host.tabIndex=0;
+  host.setAttribute("aria-label",host.title);
+  let start,box;
+  function cancel(){
+    box?.remove();box=null;start=null;
+  }
+  function restore(){
+    cancel();host.querySelector("svg")?.removeAttribute("viewBox");
+  }
+  host.ondblclick=restore;
+  host.onkeydown=e=>{if(e.key==="Escape")restore()};
+  host.onpointerdown=e=>{
+    if(e.button!==0||e.pointerType==="touch")return;
+    const svg=host.querySelector("svg");
+    if(!svg)return;
+    cancel();
+    start=[e.clientX,e.clientY];
+    box=document.createElementNS(svg.namespaceURI,"rect");
+    svg.append(box);
+    host.setPointerCapture(e.pointerId);
+  };
+  host.onpointermove=e=>{
+    if(!start)return;
+    const svg=box.ownerSVGElement;
+    if(!svg?.getScreenCTM())return cancel();
+    const inverse=svg.getScreenCTM().inverse();
+    const a=new DOMPoint(...start).matrixTransform(inverse);
+    const b=new DOMPoint(e.clientX,e.clientY).matrixTransform(inverse);
+    box.setAttribute("x",Math.min(a.x,b.x));
+    box.setAttribute("y",Math.min(a.y,b.y));
+    box.setAttribute("width",Math.abs(a.x-b.x));
+    box.setAttribute("height",Math.abs(a.y-b.y));
+  };
+  host.onpointercancel=cancel;
+  host.onpointerup=e=>{
+    if(!box)return;
+    if(Math.abs(e.clientX-start[0])>12&&Math.abs(e.clientY-start[1])>12){
+      const {x,y,width,height}=box.getBBox();
+      if(width>1&&height>1)box.ownerSVGElement.setAttribute("viewBox",[x,y,width,height].join(" "));
+    }
+    cancel();
+  };
+}
 const tip=$("tip");
 function showTip(e){
   const node=e.target.closest("[data-tip]");

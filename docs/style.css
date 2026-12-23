@@ -116,3 +116,7 @@ fieldset label{min-height:37px}
 }
 
 #profile text,#bubbles text{paint-order:stroke;stroke:white;stroke-width:3px;stroke-linejoin:round}
+[data-layer]{cursor:pointer}
+[data-layer]:hover,[data-layer]:focus-visible{text-decoration:underline}
+[data-layer][aria-pressed=false]{text-decoration:line-through;opacity:.7}
+.charts svg rect{fill:#08786c24;stroke:#08786c;pointer-events:none}
