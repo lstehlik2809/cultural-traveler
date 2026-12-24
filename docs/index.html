@@ -45,7 +45,7 @@
 </section>
 <section id="area">
   <div class="row"><h2>Your search area</h2><button id="fit">Fit radius</button><button id="world">World</button></div>
-  <div id="map"><svg aria-label="Map of eligible destinations and capitals"></svg><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div></div>
+  <div id="map"><svg aria-label="Map of eligible destinations and capitals"></svg><div class="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button></div><p id="wheelHint" aria-hidden="true">Hold Ctrl or ⌘ and scroll to zoom</p></div>
   <div class="legend" id="key"></div><div class="legend" id="scale"></div>
   <p id="reach"></p>
 </section>
@@ -55,7 +55,7 @@
 </div>
 <div id="results">
 <section id="ranking">
-<div class="row"><h2 id="rankTitle"></h2><input id="search" type="search" placeholder="Find a country" aria-label="Filter ranked countries"><button id="csv">Download CSV ↓</button></div>
+<div class="row"><h2 id="rankTitle"></h2><button id="all"></button><input id="search" type="search" placeholder="Find a country" aria-label="Find a country among all candidates"><button id="csv">Download CSV ↓</button></div>
 <div class="scroll" tabindex="0"><table><thead></thead><tbody></tbody></table></div>
 <p id="basis"></p>
 </section>

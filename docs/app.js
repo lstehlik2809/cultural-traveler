@@ -9,7 +9,7 @@ const pricePhrase = d=>{
   const delta=Number(fmt(d.price-100).replaceAll(",",""));
   return (Math.abs(delta)<=2?"About the same price as home":Math.abs(delta)+"% "+(delta>0?"more expensive":"cheaper")+" than home")+" ("+d.price_year+")";
 };
-let home,target,mode,radius,limit,rows,topTen,metric,sortBy=0,direction=1;
+let home,target,mode,radius,limit,rows,topTen,metric,sortBy=0,direction=1,expanded=false;
 const hiddenProfiles=new Set();
 $("home").innerHTML=countries.map(option).join("");
 $("weights").insertAdjacentHTML("beforeend",dims.map((k,i)=>`<label>${labels[i]}<select id="${k}"><option value=".5">Less</option><option value="1" selected>Standard</option><option value="2">More</option></select></label>`).join(""));
@@ -28,6 +28,7 @@ function reset(){
   $("cost").value="1";
   $("weights").open=false;
   dims.forEach(k=>$(k).value="1");
+  expanded=false;
   update();
 }
 function update(){
@@ -59,22 +60,27 @@ function update(){
   hiddenProfiles.clear();layers.clear();
   fit();
   if(!rows.length)return;
-  $("rankTitle").textContent=rows.length>10?"Top 10 destinations":"Destination ranking";
   $("basis").textContent=`${metric} is measured against ${(target||home).country}. Prices are relative to ${home.country} (${home.price_year||"no price data"}). Culture data counts shared dimensions. A dash means unavailable.`;
   table();
   charts();
 }
-function ranked(){
-  const data=topTen.map((d,i)=>[i+1,d.country,d.score,d.culture,d.distance,d.price,d.price_year,d.coverage]);
-  return data.filter(r=>r[1].toLowerCase().includes($("search").value.trim().toLowerCase())).sort((a,b)=>{
+// The ranking covers every candidate. The table opens with the first ten.
+const query=()=>$("search").value.trim().toLowerCase();
+function ranked(all=true){
+  const data=(all?rows:topTen).map((d,i)=>[i+1,d.country,d.score,d.culture,d.distance,d.price,d.price_year,d.coverage]);
+  return data.filter(r=>r[1].toLowerCase().includes(query())).sort((a,b)=>{
     const x=a[sortBy],y=b[sortBy];
     return x==null||y==null?(x==null)-(y==null):direction*(x>y?1:x<y?-1:0);
   });
 }
 const columns=()=>["Rank","Country","Overall",metric,"Distance (km)","Price vs home (%)","Price year","Culture data"];
 function table(){
+  const all=expanded||!!query();
+  $("rankTitle").textContent=rows.length<=10?"Destination ranking":all?`All ${rows.length} destinations`:"Top 10 destinations";
+  $("all").hidden=rows.length<=10||!!query();
+  $("all").textContent=expanded?"Show top 10":`Show all ${rows.length}`;
   document.querySelector("thead").innerHTML="<tr>"+columns().map((c,i)=>`<th aria-sort="${sortBy!==i?"none":direction===1?"ascending":"descending"}"><button data-col="${i}">${c}${sortBy===i?direction===1?" ↑":" ↓":""}</button></th>`).join("")+"</tr>";
-  document.querySelector("tbody").innerHTML=ranked().map(r=>"<tr>"+r.map((v,i)=>`<td ${i===2?'title="'+v.toFixed(2)+'"':""}>${i===2?'<meter max="100" value="'+v+'"></meter>':""}${i===6?v??"—":fmt(v)}${i===7?"/6":""}</td>`).join("")+"</tr>").join("")||'<tr><td colspan="8">No match in this ranking.</td></tr>';
+  document.querySelector("tbody").innerHTML=ranked(all).map(r=>"<tr>"+r.map((v,i)=>`<td ${i===2?'title="'+v.toFixed(2)+'"':""}>${i===2?'<meter max="100" value="'+v+'"></meter>':""}${i===6?v??"—":fmt(v)}${i===7?"/6":""}</td>`).join("")+"</tr>").join("")||`<tr><td colspan="8">No match among the ${rows.length} candidates. Try a wider radius or a different kind of trip.</td></tr>`;
 }
 document.querySelector("thead").onclick=e=>{
   if(!e.target.matches("button"))return;
@@ -83,6 +89,7 @@ document.querySelector("thead").onclick=e=>{
   document.querySelectorAll("th button")[i].focus();
 };
 $("search").oninput=table;
+$("all").onclick=()=>{expanded=!expanded;table()};
 $("csv").onclick=()=>{
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob(["\ufeff"+[columns(),...ranked()].map(r=>r.map((v,i)=>'"'+(v??"")+(i===7&&typeof v==="number"?"/6":"")+'"').join(",")).join("\r\n")],{type:"text/csv"}));
@@ -157,11 +164,19 @@ function zoom(f,cx=map.clientWidth/2,cy=map.clientHeight/2){
   projection.scale(next).translate([cx+(x-cx)*ratio,cy+(y-cy)*ratio]);
   if(!zoomFrame)zoomFrame=requestAnimationFrame(()=>{zoomFrame=null;draw()});
 }
+// A plain wheel scrolls the page. Ctrl or Cmd with the wheel, or a trackpad pinch, zooms.
+let hintTimer;
 map.addEventListener("wheel",e=>{
-  if(e.ctrlKey||e.metaKey||!e.deltaY||!projection)return;
+  if(!e.deltaY||!projection)return;
+  if(!e.ctrlKey&&!e.metaKey){
+    $("wheelHint").classList.add("on");
+    clearTimeout(hintTimer);hintTimer=setTimeout(()=>$("wheelHint").classList.remove("on"),1100);
+    return;
+  }
   e.preventDefault();
+  $("wheelHint").classList.remove("on");
   const bounds=map.getBoundingClientRect();
-  const unit=e.deltaMode===1?32:e.deltaMode===2?bounds.height:1;
+  const unit=e.deltaMode===1?32:e.deltaMode===2?bounds.height:Math.abs(e.deltaY)<40?6:1;
   const pixels=Math.max(-300,Math.min(300,e.deltaY*unit));
   tip.hidden=true;
   zoom(2**(-pixels/400),e.clientX-bounds.left,e.clientY-bounds.top);
@@ -185,7 +200,7 @@ const label=(x,y,text,anchor="middle")=>`<text x="${x}" y="${y}" text-anchor="${
 const line=(x,y,u,v,dash="")=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${dash?"#08786c":"#dce4e4"}" stroke-dasharray="${dash||"none"}"/>`;
 const ticks=[0,20,40,60,80,100];
 function profiles(){
-  const group=[target||home,...topTen.slice(0,3)];
+  const group=[target||home,...rows.slice(0,3)];
   const w=$("profile").clientWidth,small=w<525,l=small?15:178;
   const x=v=>l+(w-l-15)*v/100,y=i=>(small?38:20)+i*(small?61:50);
   let svg=ticks.map(n=>line(x(n),y(0),x(n),y(5))+label(x(n),y(5)+25,n)).join("");

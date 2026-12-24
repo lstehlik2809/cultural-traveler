@@ -50,6 +50,8 @@ output{float:right;color:var(--sea)}
 #area,#best{align-self:start;min-height:100%}
 #map{border-radius:10px;margin:12px 0;position:relative;overflow:hidden;background:#e4f1f2}
 #map svg{width:100%;height:clamp(325px,26vw,412px);display:block;touch-action:pinch-zoom pan-y;cursor:grab}
+#wheelHint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);margin:0;padding:7px 13px;border-radius:7px;background:#132a37e6;color:white;font-size:13px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+#wheelHint.on{opacity:1}
 .zoom{display:grid;position:absolute;top:10px;right:10px;box-shadow:0 1px 5px #213b4325}
 .zoom button{background:white;width:36px;font-size:21px}
 .legend{display:flex;align-items:center;gap:5px 14px;flex-wrap:wrap;font-size:13px;margin:9px 0}

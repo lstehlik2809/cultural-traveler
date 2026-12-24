@@ -12,7 +12,8 @@ great-circle distance, and optional World Bank price-level comparisons.
 the 69 country profiles, capital coordinates, prices and country polygons.
 Calculations and chart rendering work offline. Select **World** to see a
 distant target, or **Fit radius** to return to the search area. The table
-shows up to ten matches and exports the visible ranking to CSV.
+opens with the ten best matches, can show and search all candidates and exports
+the full ranking to CSV. Hold Ctrl or ⌘ while scrolling to zoom the map.
 
 GitHub Pages serves `main/docs`. The data in `docs/data.js` are a snapshot
 of the original CSV and GeoJSON, with Natural Earth 1:110m national borders
