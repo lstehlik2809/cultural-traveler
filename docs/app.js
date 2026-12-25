@@ -135,21 +135,21 @@ function draw(){
     if(layers.has("capitals"))return "";
     const [x,y]=projection(coords(d)),rank=i<3;
     if(x<0||x>map.clientWidth||y<0||y>map.clientHeight)return "";
-    return `<g transform="translate(${x},${y})"><circle r="${rank?10:4.5}" fill="${rank?"#9f4020":"#602c1c"}" stroke="white" stroke-width="1.3" ${tipAttr(info(d))}/>${rank?`<text text-anchor="middle" y="4" style="fill:white;font-weight:700">${i+1}</text>`:""}</g>`;
+    return `<g transform="translate(${x},${y})"><circle r="${rank?10:4.5}" fill="${rank?"#ad491c":"#602c1c"}" stroke="white" stroke-width="1.3" ${tipAttr(info(d))}/>${rank?`<text text-anchor="middle" y="4" style="fill:white;font-weight:700">${i+1}</text>`:""}</g>`;
   };
   const pin=(d,t)=>{
     if(layers.has(t?"target":"home"))return "";
     const [x,y]=projection(coords(d));
     if(x<0||x>map.clientWidth||y<0||y>map.clientHeight)return "";
-    return `<path transform="translate(${x},${y})" d="${t?"M0 -9L8 0L0 9L-8 0Z":"M0 -12L3 -4L12 -4L5 2L7 11L0 6L-7 11L-5 2L-12 -4L-3 -4Z"}" fill="${t?"#494ea0":"#004e46"}" stroke="white" stroke-width="1.6" ${tipAttr((t?"Target":"Home")+" · "+d.country+" · "+d.capital)}/>`;
+    return `<path transform="translate(${x},${y})" d="${t?"M0 -9L8 0L0 9L-8 0Z":"M0 -12L3 -4L12 -4L5 2L7 11L0 6L-7 11L-5 2L-12 -4L-3 -4Z"}" fill="${t?"#69479b":"#0d4558"}" stroke="white" stroke-width="1.6" ${tipAttr((t?"Target":"Home")+" · "+d.country+" · "+d.capital)}/>`;
   };
-  map.innerHTML=land.map(f=>path(f)).filter(Boolean).map(p=>`<path d="${p}" fill="#f3efe6" stroke="#cbcabc" stroke-width=".7"/>`).join("")+
+  map.innerHTML=land.map(f=>path(f)).filter(Boolean).map(p=>`<path d="${p}" fill="#ebf3f6" stroke="#b0c8d3" stroke-width=".7"/>`).join("")+
     shapes.map(f=>{
       const d=rows.find(v=>v.iso3===f.id),p=d&&path(f);
       return p?`<path d="${p}" fill="${shade(d)}" stroke="white" stroke-width=".9" ${tipAttr(info(d),false)}/>`:"";
-    }).join("")+`<path d="${path({type:"LineString",coordinates:circle.coordinates[0]})||""}" stroke="#08645d" stroke-width="2" visibility="${layers.has("radius")?"hidden":"visible"}" stroke-dasharray="3 4" fill="none" pointer-events="none"/>`+
+    }).join("")+`<path d="${path({type:"LineString",coordinates:circle.coordinates[0]})||""}" stroke="#155d73" stroke-width="2" visibility="${layers.has("radius")?"hidden":"visible"}" stroke-dasharray="3 4" fill="none" pointer-events="none"/>`+
     rows.map(marker).reverse().join("")+pin(home,false)+(target?pin(target,true):"");
-  $("key").innerHTML=`<span><i>★</i> Home · ${home.country}</span>${target?'<span><i style="color:#494ea0">◆</i> Target · '+target.country+'</span>':""}<span><i style="color:#602c1c">•</i> Capitals</span>`;
+  $("key").innerHTML=`<span><i>★</i> Home · ${home.country}</span>${target?'<span><i style="color:#69479b">◆</i> Target · '+target.country+'</span>':""}<span><i style="color:#602c1c">•</i> Capitals</span>`;
   const keys=target?["home","target","capitals"]:["home","capitals"];
   [...$("key").children].forEach((el,i)=>setupLayer(el,keys[i]));
   setupLayer($("reach").firstElementChild,"radius");
@@ -195,9 +195,9 @@ map.onpointermove=e=>{
   map.setPointerCapture(e.pointerId);
   projection.translate([a+e.clientX-x,b+e.clientY-y]);draw();
 };
-const colors=["#00675c","#ad411d","#976500","#475da5"];
+const colors=["#155d73","#ad491c","#976500","#475da5"];
 const label=(x,y,text,anchor="middle")=>`<text x="${x}" y="${y}" text-anchor="${anchor}">${text}</text>`;
-const line=(x,y,u,v,dash="")=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${dash?"#08786c":"#dce4e4"}" stroke-dasharray="${dash||"none"}"/>`;
+const line=(x,y,u,v,dash="")=>`<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="${dash?"#155d73":"#d6e1e6"}" stroke-dasharray="${dash||"none"}"/>`;
 const ticks=[0,20,40,60,80,100];
 function profiles(){
   const group=[target||home,...rows.slice(0,3)];
@@ -248,7 +248,7 @@ function trade(){
       const mid=Math.max(l+len/2,Math.min(r-len/2,u)),a=mid-len/2,b=v+dy-12;
       if(b<28||b>323||boxes.some(([tx,ty,bx,by])=>a<bx&&a+len>tx&&b<by&&b+16>ty))continue;
       boxes.push([a,b,a+len,b+16]);
-      if(Math.abs(dy)>26||Math.abs(mid-u)>15) svg+=`<path d="M${u} ${v}L${mid} ${v+dy+(dy<0?3:-12)}" stroke="#849696" fill="none"/>`;
+      if(Math.abs(dy)>26||Math.abs(mid-u)>15) svg+=`<path d="M${u} ${v}L${mid} ${v+dy+(dy<0?3:-12)}" stroke="#587187" fill="none"/>`;
       svg+=label(mid,v+dy,d.country);
       break;
     }
